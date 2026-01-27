@@ -10,11 +10,14 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Min;
-import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "events")
-@Data
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor
 public class Event {
 
     @Id
@@ -24,6 +27,7 @@ public class Event {
     private String name;
      @Column(nullable = false, length = 100)
     private String description;
+    @Column(nullable = false)
     private LocalDateTime date;
      @Column(nullable = false) @Min(0)
     private Integer maxCapacity;
