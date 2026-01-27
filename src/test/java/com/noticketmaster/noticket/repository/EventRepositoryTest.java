@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
 import com.noticketmaster.noticket.model.Event;
+import com.noticketmaster.noticket.model.Venue;
 
 @DataJpaTest
 public class EventRepositoryTest {
@@ -22,10 +23,19 @@ public class EventRepositoryTest {
     @Autowired
     private EventRepository eventRepository;
 
+    @Autowired
+    private VenueRepository venueRepository;
+
     @Test
     @DisplayName("Debería guardar un evento y encontrarlo por ID")
     void saveAndFindTest() {
-        // 1. ARRANGE (Preparar el escenario)
+        // 1. Arrange
+        Venue venue = new Venue();
+        venue.setName("Teatro Gran Rex");
+        venue.setAddress("Av. Corrientes 857");
+        venue.setCapacity(3000);
+        Venue savedVenue = venueRepository.save(venue);
+
         Event event = new Event();
         event.setName("Rock Festival");
         event.setDescription("El mejor festival del año");
@@ -33,12 +43,12 @@ public class EventRepositoryTest {
         event.setMaxCapacity(100);
         event.setTicketsSold(0);
         event.setPrice(new BigDecimal("50.00"));
+        event.setVenue(savedVenue);
 
-        // 2. ACT (Ejecutar la acción)
+        // 2. ACT 
         Event savedEvent = eventRepository.save(event);
 
-        // 3. ASSERT (Verificar que el resultado es el esperado)
-        // Usamos assertThat de AssertJ para que sea legible
+        // 3. ASSERT 
         assertNotNull(savedEvent.getId());
         assertEquals("Rock Festival", savedEvent.getName());
     }
