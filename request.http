@@ -1,0 +1,16 @@
+GET http://localhost:8080/noticketmaster/v1/events
+
+###
+GET http://localhost:8080/noticketmaster/v1/events/1
+
+###
+GET http://localhost:8080/noticketmaster/v1/purchases/user/1
+
+###
+POST http://localhost:8080/noticketmaster/v1/purchases
+Content-Type: application/json
+
+{
+  "eventID": 1,
+  "userID": 1
+}

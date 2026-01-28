@@ -1,6 +1,7 @@
 package com.noticketmaster.noticket.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -81,4 +82,15 @@ public class PurchaseService {
         }
         eventRepository.save(event);
     }
+
+    public List<TicketResponseDTO> getTicketsByUserId(Long userId) {
+    if (!userRepository.existsById(userId)) {
+        throw new ResourceNotFoundException("User Not Found. ID: " + userId);
+    }
+
+    return ticketRepository.findByUserId(userId)
+            .stream()
+            .map(ticketMapper::toDTO)
+            .toList();
+}
 }

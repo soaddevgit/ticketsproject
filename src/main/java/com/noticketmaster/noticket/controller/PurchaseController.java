@@ -1,5 +1,7 @@
 package com.noticketmaster.noticket.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,6 +15,8 @@ import com.noticketmaster.noticket.service.PurchaseService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 @RequestMapping("/v1/purchases")
@@ -21,12 +25,17 @@ public class PurchaseController {
 
     private final PurchaseService purchaseService;
 
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<TicketResponseDTO>> getUserTickets(@PathVariable Long userId) {
+        List<TicketResponseDTO> tickets = purchaseService.getTicketsByUserId(userId);
+        
+        return ResponseEntity.ok(tickets);
+    }
+    
     @PostMapping
     public ResponseEntity<TicketResponseDTO> buyTicket(@Valid @RequestBody PurchaseRequestDTO request) {
-        // El servicio lanza excepciones si algo falla, y el GlobalExceptionHandler las atrapa
         TicketResponseDTO response = purchaseService.buyTicket(request);
         
-        // Retornamos 201 Created
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 }
