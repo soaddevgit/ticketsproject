@@ -112,7 +112,7 @@ class PurchaseServiceTest {
         when(eventRepository.findById(eventId)).thenReturn(Optional.of(fullEvent));
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
-        PurchaseRequestDTO request = new PurchaseRequestDTO(eventId, userId, "");
+        PurchaseRequestDTO request = new PurchaseRequestDTO(eventId, userId);
 
         // 2. ACT & ASSERT
         assertThrows(NoTicketsAvailableException.class, () -> {
