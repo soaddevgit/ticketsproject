@@ -2,6 +2,6 @@ package com.noticketmaster.noticket.dto;
 
 import jakarta.validation.constraints.NotNull;
 
-public record PurchaseRequestDTO(@NotNull(message = "El ID del evento es obligatorio") Long eventID, @NotNull(message = "El ID del usuario es obligatorio") Long userID) {
+public record PurchaseRequestDTO(@NotNull(message = "ID No Added") Long eventID, @NotNull(message = "User No Added") Long userID) {
 
 }
