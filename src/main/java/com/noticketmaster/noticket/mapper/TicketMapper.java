@@ -1,8 +1,11 @@
 package com.noticketmaster.noticket.mapper;
 
+import org.springframework.stereotype.Component;
+
 import com.noticketmaster.noticket.dto.TicketResponseDTO;
 import com.noticketmaster.noticket.model.Ticket;
 
+@Component
 public class TicketMapper {
 
     public TicketResponseDTO toDTO(Ticket ticket) {

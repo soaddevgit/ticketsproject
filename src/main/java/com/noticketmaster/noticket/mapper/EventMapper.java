@@ -1,8 +1,11 @@
 package com.noticketmaster.noticket.mapper;
 
+import org.springframework.stereotype.Component;
+
 import com.noticketmaster.noticket.dto.EventDTO;
 import com.noticketmaster.noticket.model.Event;
 
+@Component
 public class EventMapper {
 
     public EventDTO toDTO(Event event) {
@@ -11,6 +14,8 @@ public class EventMapper {
         // Calculamos los tickets disponibles
         int available = event.getMaxCapacity() - event.getTicketsSold();
 
+        String venueName = (event.getVenue() != null) ? event.getVenue().getName() : "Lugar no definido";
+
         return new EventDTO(
             event.getId(),
             event.getName(),
@@ -18,7 +23,7 @@ public class EventMapper {
             event.getDate(),
             event.getPrice(),
             available,
-            event.getVenue().getName() // ¡Dato extraído de la relación!
+            venueName // ¡Dato extraído de la relación!
         );
     }
 }
