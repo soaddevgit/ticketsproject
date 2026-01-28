@@ -11,7 +11,13 @@ public class TicketMapper {
     public TicketResponseDTO toDTO(Ticket ticket) {
         if (ticket == null)
             return null;
-        return new TicketResponseDTO(ticket.getCode(), ticket.getEvent().getName(), ticket.getEvent().getDate(),
-                ticket.getUser().getName());
+        
+        return new TicketResponseDTO(
+            ticket.getCode(), 
+            ticket.getEvent().getName(), 
+            ticket.getEvent().getDate(),
+            ticket.getUser().getName(),
+            ticket.getEvent().getVenue().getName()
+        );
     }
 }

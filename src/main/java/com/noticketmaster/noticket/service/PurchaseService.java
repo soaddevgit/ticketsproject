@@ -61,7 +61,7 @@ public class PurchaseService {
 
         // 4. CREAR EL TICKET
         Ticket ticket = new Ticket();
-        ticket.setCode(UUID.randomUUID()); // Generamos el código único
+        ticket.setCode(UUID.randomUUID());
         ticket.setTradeDate(LocalDateTime.now());
         ticket.setPrice(event.getPrice());
         ticket.setEvent(event);
@@ -76,8 +76,8 @@ public class PurchaseService {
     public void createEvent(Event event) {
         // Validamos que el evento quepa en el lugar físico
         if (event.getMaxCapacity() > event.getVenue().getCapacity()) {
-            throw new InvalidCapacityException("La capacidad del evento (" + event.getMaxCapacity() +
-                    ") excede la capacidad del recinto (" + event.getVenue().getCapacity() + ").");
+            throw new InvalidCapacityException("The event capacity (" + event.getMaxCapacity() +
+                    ") is greater than the venue capacity (" + event.getVenue().getCapacity() + ").");
         }
         eventRepository.save(event);
     }
