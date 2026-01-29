@@ -23,20 +23,17 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        // Crear un Venue (Lugar)
         Venue stadium = new Venue();
         stadium.setName("Movistar Arena");
         stadium.setAddress("Humboldt 450");
         stadium.setCapacity(15000);
         venueRepository.save(stadium);
 
-        // Crear un Usuario
         User user = new User();
         user.setName("Juan Perez");
         user.setEmail("juan.perez@email.com");
         userRepository.save(user);
 
-        // Crear un Evento
         Event concert = new Event();
         concert.setName("Duki - A.D.A Tour");
         concert.setDescription("El show más esperado del año");

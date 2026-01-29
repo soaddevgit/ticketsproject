@@ -15,7 +15,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
-@Entity @Table(name = "venues") @Getter @Setter @ToString(exclude = "events") // Evitamos bucles si decides añadir la lista de eventos
+@Entity @Table(name = "venues") @Getter @Setter @ToString(exclude = "events")
 public class Venue {
 
     @Id

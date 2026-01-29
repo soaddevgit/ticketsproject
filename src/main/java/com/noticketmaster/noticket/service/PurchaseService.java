@@ -34,33 +34,26 @@ public class PurchaseService {
 
     @Transactional
     public TicketResponseDTO buyTicket(PurchaseRequestDTO request) {
-        // 1. BUSCAR Y VALIDAR EXISTENCIA
         Event event = eventRepository.findById(request.eventID())
                 .orElseThrow(
-                        () -> new ResourceNotFoundException("Event Not Found. ID: " + request.eventID()));
+                        () -> new ResourceNotFoundException("Evento No Encontrado. ID: " + request.eventID()));
 
         User user = userRepository.findById(request.userID())
                 .orElseThrow(
-                        () -> new ResourceNotFoundException("User Not Found. ID: " + request.userID()));
+                        () -> new ResourceNotFoundException("Usuario No Encontrado. ID: " + request.userID()));
 
-        // 2. VALIDACIONES DE NEGOCIO
-        // A. ¿El evento ya pasó?
         if (event.getDate().isBefore(LocalDateTime.now())) {
-            throw new EventAlreadyPassedException("Cannot purchase tickets for a past event.");
+            throw new EventAlreadyPassedException("No puede comprar boletos para un evento pasado.");
         }
 
-        // B. ¿Hay capacidad disponible?
         if (event.getTicketsSold() >= event.getMaxCapacity()) {
             throw new NoTicketsAvailableException(
-                    "Cannot purchase tickets for '" + event.getName() + "': tickets are sold out.");
+                    "No puede comprar boletos para '" + event.getName() + "': boletos agotados.");
         }
 
-        // 3. ACTUALIZAR EL EVENTO
-        // Incrementamos el contador de ventas
         event.setTicketsSold(event.getTicketsSold() + 1);
         eventRepository.save(event);
 
-        // 4. CREAR EL TICKET
         Ticket ticket = new Ticket();
         ticket.setCode(UUID.randomUUID());
         ticket.setTradeDate(LocalDateTime.now());
@@ -70,22 +63,20 @@ public class PurchaseService {
 
         Ticket savedTicket = ticketRepository.save(ticket);
 
-        // 5. MAPEAR A DTO Y RETORNAR
         return ticketMapper.toDTO(savedTicket);
     }
 
     public void createEvent(Event event) {
-        // Validamos que el evento quepa en el lugar físico
         if (event.getMaxCapacity() > event.getVenue().getCapacity()) {
-            throw new InvalidCapacityException("The event capacity (" + event.getMaxCapacity() +
-                    ") is greater than the venue capacity (" + event.getVenue().getCapacity() + ").");
+            throw new InvalidCapacityException("La capacidad del evento (" + event.getMaxCapacity() +
+                    ") supera la capacidad maxima del recinto (" + event.getVenue().getCapacity() + ").");
         }
         eventRepository.save(event);
     }
 
     public List<TicketResponseDTO> getTicketsByUserId(Long userId) {
         if (!userRepository.existsById(userId)) {
-            throw new ResourceNotFoundException("User Not Found. ID: " + userId);
+            throw new ResourceNotFoundException("Usuario Not Encontrado. ID: " + userId);
         }
 
         return ticketRepository.findByUserId(userId)
