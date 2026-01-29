@@ -84,13 +84,13 @@ public class PurchaseService {
     }
 
     public List<TicketResponseDTO> getTicketsByUserId(Long userId) {
-    if (!userRepository.existsById(userId)) {
-        throw new ResourceNotFoundException("User Not Found. ID: " + userId);
-    }
+        if (!userRepository.existsById(userId)) {
+            throw new ResourceNotFoundException("User Not Found. ID: " + userId);
+        }
 
-    return ticketRepository.findByUserId(userId)
-            .stream()
-            .map(ticketMapper::toDTO)
-            .toList();
-}
+        return ticketRepository.findByUserId(userId)
+                .stream()
+                .map(ticketMapper::toDTO)
+                .toList();
+    }
 }

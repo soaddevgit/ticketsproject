@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
-@RequestMapping("/v1/purchases")
+@RequestMapping("/purchases")
 @RequiredArgsConstructor
 public class PurchaseController {
 
