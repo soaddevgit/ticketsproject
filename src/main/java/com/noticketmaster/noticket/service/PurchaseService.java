@@ -66,14 +66,6 @@ public class PurchaseService {
         return ticketMapper.toDTO(savedTicket);
     }
 
-    public void createEvent(Event event) {
-        if (event.getMaxCapacity() > event.getVenue().getCapacity()) {
-            throw new InvalidCapacityException("La capacidad del evento (" + event.getMaxCapacity() +
-                    ") supera la capacidad maxima del recinto (" + event.getVenue().getCapacity() + ").");
-        }
-        eventRepository.save(event);
-    }
-
     public List<TicketResponseDTO> getTicketsByUserId(Long userId) {
         if (!userRepository.existsById(userId)) {
             throw new ResourceNotFoundException("Usuario Not Encontrado. ID: " + userId);
