@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoTicketMaster - Portafolio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .event-card {
+            transition: transform 0.2s;
+        }
+
+        .event-card:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1">🎟️ NoTicketMaster</span>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <h1 class="mb-4">🛠️ Panel de Control - Administración</h1>
+
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-dark text-white">Registrar Nuevo Recinto</div>
+            <div class="card-body">
+                <form id="venue-form" class="row g-3">
+                    <div class="col-md-5"><input type="text" id="v-name" class="form-control"
+                            placeholder="Nombre (ej. Estadio)" required></div>
+                    <div class="col-md-4"><input type="text" id="v-address" class="form-control" placeholder="Dirección"
+                            required></div>
+                    <div class="col-md-3"><input type="number" id="v-capacity" class="form-control"
+                            placeholder="Capacidad Total" required></div>
+                    <div class="col-12"><button type="submit" class="btn btn-primary">Guardar Recinto</button></div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-dark text-white">Publicar Nuevo Evento</div>
+            <div class="card-body">
+                <form id="event-form" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Recinto</label>
+                        <select id="v-selection" class="form-select" required>
+                            <option value="">Selecciona un lugar...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4"><label class="form-label">Nombre del Evento</label><input type="text"
+                            id="e-name" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label">Descripcion del Evento</label><input type="text"
+                            id="e-description" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label">Precio</label><input type="number" step="0.01"
+                            id="e-price" class="form-control" required></div>
+                    <div class="col-md-6"><label class="form-label">Fecha y Hora</label><input type="datetime-local"
+                            id="e-date" class="form-control" required></div>
+                    <div class="col-md-6"><label class="form-label">Capacidad de Venta</label><input type="number"
+                            id="e-max" class="form-control" required></div>
+                    <div class="col-12 text-end"><button type="submit" class="btn btn-success">Crear Evento</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white">Gestión de Eventos Actuales</div>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Evento</th>
+                            <th>Recinto</th>
+                            <th>Ventas</th>
+                            <th>Progreso</th>
+                            <th>Precio</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-event-table">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Cargar Recintos en el Select al iniciar
+        async function cargarRecintos() {
+            const response = await fetch('http://localhost:8080/noticketmaster/v1/admin/venues');
+            const venues = await response.json();
+            const select = document.getElementById('v-selection');
+            venues.forEach(v => {
+                select.innerHTML += `<option value="${v.id}">${v.name} (Máx: ${v.capacity})</option>`;
+            });
+        }
+
+        // 2. Crear Evento (Envío de objeto anidado)
+        document.getElementById('event-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const eventData = {
+                name: document.getElementById('e-name').value,
+                description: document.getElementById('e-description').value,
+                price: parseFloat(document.getElementById('e-price').value),
+                date: document.getElementById('e-date').value,
+                maxCapacity: parseInt(document.getElementById('e-max').value),
+                venueId: parseInt(document.getElementById('v-selection').value)
+            };
+
+            try {
+                const response = await fetch('http://localhost:8080/noticketmaster/v1/admin/events', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(eventData)
+                });
+
+                if (response.ok) {
+                    alert('✨ Evento publicado con éxito');
+                    document.getElementById('event-form').reset();
+                    // Refrescamos la tabla de eventos para ver el nuevo registro
+                    listarEventosAdmin();
+                } else {
+                    const errorData = await response.json();
+                    // Si el backend lanza la excepción de capacidad, aquí se mostrará el mensaje
+                    alert('❌ Error: ' + (errorData.message || 'No se pudo crear el evento'));
+                }
+            } catch (error) {
+                alert('❌ Error de conexión con el servidor');
+            }
+        });
+
+        // 3. Vista de Tabla para Admin
+        async function listarEventosAdmin() {
+            const response = await fetch('http://localhost:8080/noticketmaster/v1/admin/events');
+            const events = await response.json();
+            const table = document.getElementById('admin-event-table');
+
+            events.forEach(e => {
+                const porcentaje = (e.ticketsSold / e.maxCapacity) * 100;
+                table.innerHTML += `
+            <tr>
+                <td><strong>${e.name}</strong></td>
+                <td>${e.venueName}</td>
+                <td>${e.ticketsSold} / ${e.maxCapacity}</td>
+                <td style="width: 200px">
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-info" style="width: ${porcentaje}%"></div>
+                    </div>
+                </td>
+                <td>$${e.price}</td>
+            </tr>
+        `;
+            });
+        }
+
+        // Manejador del formulario de Recintos
+        document.getElementById('venue-form').addEventListener('submit', async (e) => {
+            e.preventDefault(); // Evitar que la página se recargue
+
+            // 1. Recopilar datos del formulario
+            const venueData = {
+                name: document.getElementById('v-name').value,
+                address: document.getElementById('v-address').value,
+                capacity: parseInt(document.getElementById('v-capacity').value)
+            };
+
+            try {
+                // 2. Enviar petición POST al backend
+                const response = await fetch('http://localhost:8080/noticketmaster/v1/admin/venues', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(venueData)
+                });
+
+                if (response.ok) {
+                    alert('✅ Recinto guardado correctamente');
+                    document.getElementById('venue-form').reset(); // Limpiar formulario
+
+                    // 3. Actualizar el selector de recintos en el formulario de eventos
+                    // para que el nuevo recinto aparezca de inmediato
+                    cargarRecintos();
+                } else {
+                    const error = await response.json();
+                    alert('❌ Error: ' + (error.message || 'No se pudo guardar'));
+                }
+            } catch (err) {
+                console.error('Error en la conexión:', err);
+                alert('❌ Error de conexión con el servidor');
+            }
+        });
+
+        cargarRecintos();
+        listarEventosAdmin();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -45,5 +45,6 @@ public class DataInitializer implements CommandLineRunner {
         eventRepository.save(concert);
 
         System.out.println(">> Base de datos inicializada con datos de prueba.");
+        
     }
 }

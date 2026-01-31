@@ -1,7 +1,7 @@
-GET http://localhost:8080/noticketmaster/v1/events
+GET http://localhost:8080/noticketmaster/v1/admin/venues
 
 ###
-GET http://localhost:8080/noticketmaster/v1/events/1
+GET http://localhost:8080/noticketmaster/v1/admin/events
 
 ###
 GET http://localhost:8080/noticketmaster/v1/purchases/user/1
@@ -13,4 +13,27 @@ Content-Type: application/json
 {
   "eventID": 1,
   "userID": 1
+}
+
+###
+POST http://localhost:8080/noticketmaster/v1/admin/venues
+Content-Type: application/json
+
+{
+  "name": "Bellas artes",
+  "capacity":10,
+  "address":"no lo se viejo"
+}
+
+###
+POST http://localhost:8080/noticketmaster/v1/admin/events
+Content-Type: application/json
+
+{
+  "name": "Bellas artes",
+  "description": "ta bonito",
+  "price": 1.0,
+  "date": "2026-04-30T05:42:33.395208745",
+  "maxCapacity":10,
+  "venueId":1
 }
