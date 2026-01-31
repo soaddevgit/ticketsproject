@@ -11,11 +11,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Min;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
 @Entity @Table(name = "venues") @Getter @Setter @ToString(exclude = "events")
+@NoArgsConstructor @AllArgsConstructor
 public class Venue {
 
     @Id

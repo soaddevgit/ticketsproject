@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import com.noticketmaster.noticket.dto.PurchaseRequestDTO;
 import com.noticketmaster.noticket.dto.TicketResponseDTO;
 import com.noticketmaster.noticket.exception.EventAlreadyPassedException;
-import com.noticketmaster.noticket.exception.InvalidCapacityException;
 import com.noticketmaster.noticket.exception.NoTicketsAvailableException;
 import com.noticketmaster.noticket.exception.ResourceNotFoundException;
 import com.noticketmaster.noticket.mapper.TicketMapper;
@@ -68,7 +67,7 @@ public class PurchaseService {
 
     public List<TicketResponseDTO> getTicketsByUserId(Long userId) {
         if (!userRepository.existsById(userId)) {
-            throw new ResourceNotFoundException("Usuario Not Encontrado. ID: " + userId);
+            throw new ResourceNotFoundException("Usuario No Encontrado. ID: " + userId);
         }
 
         return ticketRepository.findByUserId(userId)
