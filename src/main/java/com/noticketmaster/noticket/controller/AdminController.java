@@ -4,7 +4,9 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,7 +21,6 @@ import com.noticketmaster.noticket.service.VenueService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-
 @RestController
 @RequestMapping("/admin")
 @RequiredArgsConstructor
@@ -30,7 +31,7 @@ public class AdminController {
 
     @GetMapping("/venues")
     public ResponseEntity<List<VenueDTO>> getAllVenues() {
-        return ResponseEntity.ok(venueService.findAllDTOs());
+        return ResponseEntity.ok(venueService.findAll());
     }
 
     @PostMapping("/venues")
@@ -47,5 +48,11 @@ public class AdminController {
     public ResponseEntity<String> createEvent(@Valid @RequestBody EventRequestDTO eventdDto) {
         eventService.save(eventdDto);
         return ResponseEntity.status(HttpStatus.CREATED).body("Evento creado exitosamente");
+    }
+
+    @DeleteMapping("/events/{id}")
+    public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
+        eventService.deleteEvent(id);
+        return ResponseEntity.noContent().build();
     }
 }

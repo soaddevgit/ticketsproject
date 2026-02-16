@@ -78,7 +78,7 @@ public class EventRepositoryTest {
         // ACT
         List<Event> results = eventRepository.findByDateAfter(LocalDateTime.now());
 
-        // ASSERT (Usando estilo AssertJ)
+        // ASSERT
         assertThat(results).hasSize(1);
         assertThat(results.get(0).getName()).isEqualTo("Evento Futuro");
     }

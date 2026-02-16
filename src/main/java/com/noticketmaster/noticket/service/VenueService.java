@@ -18,7 +18,7 @@ public class VenueService {
     private final VenueRepository venueRepository;
     private final VenueMapper venueMapper;
 
-    public List<VenueDTO> findAllDTOs() {
+    public List<VenueDTO> findAll() {
         return venueRepository.findAll()
                 .stream()
                 .map(venueMapper::toDTO)

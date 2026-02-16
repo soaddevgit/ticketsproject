@@ -41,28 +41,31 @@ public class EventService {
     }
 
     public EventAdminDTO save(EventRequestDTO dto) {
-        // 1. Buscar el recinto (usando el ID que viene en el DTO)
         Venue venue = venueRepository.findById(dto.venueId())
                 .orElseThrow(() -> new ResourceNotFoundException("El recinto con ID " + dto.venueId() + " no existe"));
 
-        // 2. Validar capacidad (Regla de negocio)
         if (dto.maxCapacity() > venue.getCapacity()) {
             throw new InvalidCapacityException("La capacidad del evento (" + dto.maxCapacity() +
                     ") no puede superar la del recinto (" + venue.getCapacity() + ")");
         }
 
-        // 3. Convertir DTO a Entidad para persistir
         Event event = new Event();
         event.setName(dto.name());
         event.setDescription(dto.description());
         event.setPrice(dto.price());
         event.setDate(dto.date());
         event.setMaxCapacity(dto.maxCapacity());
-        event.setTicketsSold(0); // Todo evento nuevo empieza en 0
-        event.setVenue(venue); // Vinculamos la entidad completa
+        event.setTicketsSold(0);
+        event.setVenue(venue);
 
-        // 4. Guardar y devolver el DTO de respuesta
         Event savedEvent = eventRepository.save(event);
         return eventMapper.toAdminDTO(savedEvent);
+    }
+
+    public void deleteEvent(Long id) {
+        if (!eventRepository.existsById(id)) {
+            throw new ResourceNotFoundException("El evento no existe");
+        }
+        eventRepository.deleteById(id);
     }
 }

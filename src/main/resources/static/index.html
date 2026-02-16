@@ -59,14 +59,13 @@
     <script>
         const API_URL = 'http://localhost:8080/noticketmaster/v1/events';
 
-        // Función para obtener eventos del Backend
         async function loadEvents() {
             try {
                 const response = await fetch(API_URL);
                 const events = await response.json();
                 const container = document.getElementById('event-container');
 
-                container.innerHTML = ''; // Limpiar contenedor
+                container.innerHTML = '';
 
                 events.forEach(event => {
                     container.innerHTML += `
@@ -94,15 +93,14 @@
             }
         }
 
-        // Función para cargar los tickets del usuario
         async function loadUserTickets() {
-            const userId = 1; // Seguimos con el usuario de prueba
+            const userId = 1;
             try {
                 const response = await fetch(`http://localhost:8080/noticketmaster/v1/purchases/user/${userId}`);
                 const tickets = await response.json();
                 const list = document.getElementById('ticket-list');
 
-                list.innerHTML = ''; // Limpiar la tabla
+                list.innerHTML = '';
 
                 if (tickets.length === 0) {
                     list.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Aún no tienes entradas.</td></tr>';
@@ -110,7 +108,6 @@
                 }
 
                 tickets.forEach(t => {
-                    // Formatear la fecha para que se vea bonita
                     const date = new Date(t.eventDate).toLocaleString();
 
                     list.innerHTML += `
@@ -127,7 +124,6 @@
             }
         }
 
-        // MODIFICACIÓN: Actualiza la función buyTicket para que llame a loadUserTickets() tras el éxito
         async function buyTicket(eventId) {
             const userId = 1;
             try {

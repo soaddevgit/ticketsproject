@@ -13,7 +13,6 @@ public class EventMapper {
         if (event == null)
             return null;
 
-        // Calculamos los tickets disponibles
         int available = event.getMaxCapacity() - event.getTicketsSold();
 
         String venueName = (event.getVenue() != null) ? event.getVenue().getName() : "Lugar no definido";

@@ -75,6 +75,25 @@
 
         <div class="card shadow-sm">
             <div class="card-header bg-secondary text-white">Gestión de Eventos Actuales</div>
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white shadow-sm">
+                        <div class="card-body">
+                            <h6>Total Eventos</h6>
+                            <h2 id="total-events">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-success text-white shadow-sm">
+                        <div class="card-body">
+                            <h6>Recaudación Estimada</h6>
+                            <h2 id="total-revenue">$0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <input type="text" id="admin-search" class="form-control mb-3" placeholder="Buscar evento por nombre...">
             <div class="table-responsive">
                 <table class="table table-striped align-middle mb-0">
                     <thead>
@@ -94,7 +113,6 @@
     </div>
 
     <script>
-        // 1. Cargar Recintos en el Select al iniciar
         async function cargarRecintos() {
             const response = await fetch('http://localhost:8080/noticketmaster/v1/admin/venues');
             const venues = await response.json();
@@ -104,7 +122,6 @@
             });
         }
 
-        // 2. Crear Evento (Envío de objeto anidado)
         document.getElementById('event-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const eventData = {
@@ -126,11 +143,9 @@
                 if (response.ok) {
                     alert('✨ Evento publicado con éxito');
                     document.getElementById('event-form').reset();
-                    // Refrescamos la tabla de eventos para ver el nuevo registro
                     listarEventosAdmin();
                 } else {
                     const errorData = await response.json();
-                    // Si el backend lanza la excepción de capacidad, aquí se mostrará el mensaje
                     alert('❌ Error: ' + (errorData.message || 'No se pudo crear el evento'));
                 }
             } catch (error) {
@@ -138,35 +153,58 @@
             }
         });
 
-        // 3. Vista de Tabla para Admin
         async function listarEventosAdmin() {
             const response = await fetch('http://localhost:8080/noticketmaster/v1/admin/events');
             const events = await response.json();
             const table = document.getElementById('admin-event-table');
+            table.innerHTML = '';
+
+            let revenue = 0;
 
             events.forEach(e => {
+                revenue += (e.ticketsSold * e.price);
                 const porcentaje = (e.ticketsSold / e.maxCapacity) * 100;
+
                 table.innerHTML += `
             <tr>
                 <td><strong>${e.name}</strong></td>
                 <td>${e.venueName}</td>
                 <td>${e.ticketsSold} / ${e.maxCapacity}</td>
-                <td style="width: 200px">
+                <td>
                     <div class="progress" style="height: 10px;">
                         <div class="progress-bar bg-info" style="width: ${porcentaje}%"></div>
                     </div>
                 </td>
                 <td>$${e.price}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-danger" onclick="eliminarEvento(${e.id})">
+                        🗑️ Borrar
+                    </button>
+                </td>
             </tr>
         `;
             });
+
+            document.getElementById('total-events').innerText = events.length;
+            document.getElementById('total-revenue').innerText = `$${revenue.toLocaleString()}`;
         }
 
-        // Manejador del formulario de Recintos
-        document.getElementById('venue-form').addEventListener('submit', async (e) => {
-            e.preventDefault(); // Evitar que la página se recargue
+        async function eliminarEvento(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este evento?')) {
+                const response = await fetch(`http://localhost:8080/noticketmaster/v1/admin/events/${id}`, {
+                    method: 'DELETE'
+                });
+                if (response.ok) {
+                    listarEventosAdmin();
+                } else {
+                    alert("No se puede eliminar un evento que ya tiene ventas (Integridad referencial)");
+                }
+            }
+        }
 
-            // 1. Recopilar datos del formulario
+        document.getElementById('venue-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
             const venueData = {
                 name: document.getElementById('v-name').value,
                 address: document.getElementById('v-address').value,
@@ -174,7 +212,6 @@
             };
 
             try {
-                // 2. Enviar petición POST al backend
                 const response = await fetch('http://localhost:8080/noticketmaster/v1/admin/venues', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -183,10 +220,8 @@
 
                 if (response.ok) {
                     alert('✅ Recinto guardado correctamente');
-                    document.getElementById('venue-form').reset(); // Limpiar formulario
+                    document.getElementById('venue-form').reset();
 
-                    // 3. Actualizar el selector de recintos en el formulario de eventos
-                    // para que el nuevo recinto aparezca de inmediato
                     cargarRecintos();
                 } else {
                     const error = await response.json();

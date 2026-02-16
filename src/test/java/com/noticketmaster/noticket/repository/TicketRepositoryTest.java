@@ -31,7 +31,7 @@ public class TicketRepositoryTest {
     @Test
     @DisplayName("Debería encontrar tickets asociados a un ID de usuario")
     void findByUserIdTest() {
-        // 1. ARRANGE (Preparar el ecosistema)
+        // 1. ARRANGE 
         
         Event event = new Event();
         event.setName("Festival Tech");
@@ -47,19 +47,18 @@ public class TicketRepositoryTest {
         user.setEmail("juan@example.com");
         User savedUser = userRepository.save(user);
 
-        // Ahora creamos el Ticket vinculando ambos
         Ticket ticket = new Ticket();
         ticket.setCode(UUID.randomUUID());
         ticket.setTradeDate(LocalDateTime.now());
         ticket.setPrice(savedEvent.getPrice());
-        ticket.setEvent(savedEvent); // Relación @ManyToOne
-        ticket.setUser(savedUser);   // Relación @ManyToOne
+        ticket.setEvent(savedEvent);
+        ticket.setUser(savedUser);
         ticketRepository.save(ticket);
 
-        // 2. ACT (Ejecutar la consulta personalizada)
+        // 2. ACT
         List<Ticket> userTickets = ticketRepository.findByUserId(savedUser.getId());
 
-        // 3. ASSERT (Verificar resultados con AssertJ)
+        // 3. ASSERT
         assertThat(userTickets).isNotEmpty();
         assertThat(userTickets).hasSize(1);
         assertThat(userTickets.get(0).getEvent().getName()).isEqualTo("Festival Tech");

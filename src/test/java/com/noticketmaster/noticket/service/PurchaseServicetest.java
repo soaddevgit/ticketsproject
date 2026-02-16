@@ -13,6 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import static org.mockito.Mockito.verify;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -33,17 +34,21 @@ import com.noticketmaster.noticket.model.Venue;
 import com.noticketmaster.noticket.repository.EventRepository;
 import com.noticketmaster.noticket.repository.TicketRepository;
 import com.noticketmaster.noticket.repository.UserRepository;
+import com.noticketmaster.noticket.repository.VenueRepository;
 import com.noticketmaster.noticket.exception.NoTicketsAvailableException;
 
 @ExtendWith(MockitoExtension.class)
 class PurchaseServiceTest {
 
     @Mock
+    private VenueRepository venueRepository;
+
+    @Mock
     private EventRepository eventRepository;
 
     @Mock
     private UserRepository userRepository;
-    
+
     @Mock
     private TicketRepository ticketRepository;
 
@@ -56,44 +61,56 @@ class PurchaseServiceTest {
     @InjectMocks
     private PurchaseService purchaseService;
 
-    // @Test
-    // @DisplayName("Debería lanzar excepción si la capacidad del evento supera la del Venue")
-    // void createEvent_ShouldThrowException_WhenCapacityExceedsVenue() {
-    //     // 1. ARRANGE
-    //     Venue venue = new Venue();
-    //     venue.setCapacity(100); // El lugar solo tiene 100 asientos
+    @Test
+    @DisplayName("Debería lanzar excepción si la capacidad del evento supera la del Venue")
+    void createEvent_ShouldThrowException_WhenCapacityExceedsVenue() {
+        // 1. ARRANGE
+        Venue venue = new Venue();
+        venue.setId(1L);
+        venue.setCapacity(100);
 
-    //     EventRequestDTO event = new EventRequestDTO();
-    //     event.maxCapacity(); // El evento intenta meter 150
-    //     event.venueId();
+        EventRequestDTO eventRequest = new EventRequestDTO(
+                "Concierto Duki",
+                "Es divertido",
+                BigDecimal.valueOf(5000.0),
+                LocalDateTime.now().plusDays(10),
+                150,
+                1L
+        );
 
-    //     // 2. ACT & ASSERT
-    //     assertThrows(InvalidCapacityException.class, () -> {
-    //         eventService.save(event);
-    //     });
+        when(venueRepository.findById(1L)).thenReturn(Optional.of(venue));
 
-    //     // Verificamos que NUNCA se llamó al save del repositorio
-    //     verify(eventRepository, never()).save(any(Event.class));
-    // }
+        // 2. ACT & ASSERT
+        assertThrows(InvalidCapacityException.class, () -> {
+            eventService.save(eventRequest);
+        });
 
-    // @Test
-    // @DisplayName("Debería guardar el evento si la capacidad es válida")
-    // void createEvent_ShouldSave_WhenCapacityIsOk() {
-    //     // 1. ARRANGE
-    //     Venue venue = new Venue();
-    //     venue.setCapacity(500);
+        verify(eventRepository, never()).save(any(Event.class));
+    }
 
-    //     EventRequestDTO event = new EventRequestDTO();
-    //     event.maxCapacity();
-    //     event.venueId();
+    @Test
+    @DisplayName("Debería guardar el evento si la capacidad es válida")
+    void createEvent_ShouldSave_WhenCapacityIsOk() {
+        // 1. ARRANGE
+        Venue venue = new Venue();
+        venue.setId(1L);
+        venue.setCapacity(500);
 
-    //     // 2. ACT
-    //     eventService.save(event);
+        EventRequestDTO eventRequest = new EventRequestDTO(
+                "Concierto Duki",
+                "Es divertido",
+                BigDecimal.valueOf(5000.0),
+                LocalDateTime.now().plusDays(10),
+                150, 
+                1L 
+        );
 
-    //     // 3. ASSERT
-    //     // Verificamos que el repositorio sí recibió la orden de guardar una vez
-    //     verify(eventService, times(1)).save(event);
-    // }
+        // 2. ACT
+        eventService.save(eventRequest);
+
+        // 3. ASSERT
+        verify(eventService, times(1)).save(eventRequest);
+    }
 
     @Test
     @DisplayName("Debería lanzar NoTicketsAvailableException cuando el evento está lleno")
@@ -102,17 +119,15 @@ class PurchaseServiceTest {
         Long eventId = 1L;
         Long userId = 2L;
 
-        // Creamos un evento que ya alcanzó su capacidad máxima
         Event fullEvent = new Event();
         fullEvent.setName("Sold Out Concert");
         fullEvent.setMaxCapacity(100);
-        fullEvent.setTicketsSold(100); // <--- Lleno
-        fullEvent.setDate(LocalDateTime.now().plusDays(1)); // Fecha válida
+        fullEvent.setTicketsSold(100);
+        fullEvent.setDate(LocalDateTime.now().plusDays(1));
 
         User user = new User();
         user.setId(userId);
 
-        // Programamos los Mocks (Stubbing)
         when(eventRepository.findById(eventId)).thenReturn(Optional.of(fullEvent));
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -124,9 +139,7 @@ class PurchaseServiceTest {
         });
 
         // 3. VERIFY
-        // Muy importante: verificar que NUNCA se intentó guardar un ticket
         verify(ticketRepository, never()).save(any(Ticket.class));
-        // Y que el contador de ventas no se incrementó más allá del límite
         assertThat(fullEvent.getTicketsSold()).isEqualTo(100);
     }
 }

@@ -28,7 +28,6 @@ public class UserRepositoryTest {
         // ACT
         User savedUser = userRepository.save(user);
         
-        // Aquí usamos el método findById que ya viene en JpaRepository
         User foundUser = userRepository.findById(savedUser.getId()).orElse(null);
 
         // ASSERT
@@ -51,7 +50,6 @@ public class UserRepositoryTest {
         user2.setEmail("duplicate@example.com");
 
         // ACT & ASSERT
-        // Verificamos que al intentar guardar el segundo, lance una excepción de persistencia
         assertThrows(DataIntegrityViolationException.class, () -> {
             userRepository.saveAndFlush(user2); 
         });
